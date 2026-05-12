@@ -55,7 +55,8 @@ services:
 
   connect:
     container_name: connect
-    image: quay.io/debezium/connect:2.4
+    build: .
+    image: connect-custom:v1
     environment:
       - BOOTSTRAP_SERVERS=broker:9092
       - GROUP_ID=test

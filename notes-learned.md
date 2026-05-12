@@ -3,4 +3,4 @@
 3. deep dive into kafka container configurations.
 4. money dont be stores in FLOAT or DOUBLE but the best practices is NUMERIC(precision, scale)
 5. How to perserve TIMESTAMP in different timezones (need deep dive into it)
-6.
+6. should change the replica identity to get the before payload in debezium and then restart container

@@ -1,4 +1,5 @@
 .env
 __pycache__/
 .vscode/
-debezium.json
+snowflake_key.pem
+snowflake_key.pub
