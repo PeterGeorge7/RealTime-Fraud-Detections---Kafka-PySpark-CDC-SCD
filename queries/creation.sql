@@ -16,11 +16,14 @@ CREATE TABLE
 
 CREATE TABLE
     transactions (
-        transaction_id VARCHAR PRIMARY KEY,
+        transaction_id SERIAL,
         transaction_date TIMESTAMPTZ NOT NULL DEFAULT now (),
+        transaction_up_date TIMESTAMPTZ,
         transaction_region VARCHAR NOT NULL,
         user_trans_send VARCHAR(20) REFERENCES users (user_id),
         user_trans_recieve VARCHAR(20) REFERENCES users (user_id),
         amount NUMERIC(16, 4) NOT NULL,
-        currency CHAR(3) NOT NULL
+        currency CHAR(3) NOT NULL,
+        status VARCHAR(15) DEFAULT 'PENDING',
+        status_description VARCHAR
     );

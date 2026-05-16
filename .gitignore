@@ -3,3 +3,7 @@ __pycache__/
 .vscode/
 snowflake_key.pem
 snowflake_key.pub
+.spark_checkpoints/
+config.json
+prompt.md
+snowflake-code.sql
