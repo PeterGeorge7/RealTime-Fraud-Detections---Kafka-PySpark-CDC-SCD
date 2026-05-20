@@ -42,8 +42,8 @@ clean_df = (
     .withColumn("payload_json", sf.get_json_object(sf.col("value"), "$.payload"))
     .withColumn("parsed_data", sf.from_json("payload_json", schema=transaction_schema))
     .select("parsed_data.*")
-    .filter(sf.col("transaction_id").isNotNull())
     .filter(sf.col("status") == "PENDING")
+    .filter(sf.col("transaction_id").isNotNull())
 )
 clean_df_status = (
     clean_df.withColumn(
