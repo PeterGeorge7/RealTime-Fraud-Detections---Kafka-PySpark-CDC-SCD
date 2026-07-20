@@ -133,7 +133,7 @@ class backend_server:
                 print("========== Start Generate Transactions ==========")
                 while trans_number != 0:
                     sender, receiver = random.sample(users_id, 2)
-                    amount = round(random.uniform(8000, 10000), random.randint(1, 3))
+                    amount = round(random.uniform(1000, 10000), random.randint(1, 3))
                     currency = random.choice(["USD", "EGP", "EUR"])
                     transaction_region = random.choice(
                         ["North America", "Europe", "Asia", "Africa"]

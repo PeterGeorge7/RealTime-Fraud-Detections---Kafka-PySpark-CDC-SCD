@@ -10,6 +10,7 @@ from pyspark.sql.types import (
 import psycopg2 as pg
 from psycopg2 import OperationalError
 from datetime import datetime, timezone
+from psycopg2.extras import execute_batch
 
 spark = SparkSession.builder.appName("fraud_detect").getOrCreate()
 spark.sparkContext.setLogLevel("WARN")
@@ -83,32 +84,68 @@ def update_postgres(batch_df, batch_id):
         conn = pg.connect(**config)
         cur = conn.cursor()
 
+        transaction_updates = []
+        sender_updates = []
+        reciever_updates = []
+
         for row in records:
-            update_query = """
-            UPDATE transactions
-            SET status = %s, status_description = %s, transaction_up_date= %s
-            WHERE transaction_id = %s
-            """
-            cur.execute(
-                update_query,
+            transaction_updates.append(
                 (
                     row.status,
                     row.status_description,
                     row.transaction_up_date,
                     row.transaction_id,
-                ),
+                )
             )
+
+            if row.status == "ACCEPTED":
+                sender_updates.append(
+                    (row.amount, row.transaction_up_date, row.user_trans_send)
+                )
+                reciever_updates.append(
+                    (row.amount, row.transaction_up_date, row.user_trans_recieve)
+                )
+
+        txn_query = """
+                    UPDATE transactions
+                    SET status = %s, status_description = %s, transaction_up_date = %s
+                    WHERE transaction_id = %s
+                    """
+
+        sender_query = """
+                        UPDATE users
+                        SET account_amount = account_amount - %s, account_updated_at = %s
+                        WHERE user_id = %s
+                        """
+
+        receiver_query = """
+                        UPDATE users
+                        SET account_amount = account_amount + %s, account_updated_at = %s
+                        WHERE user_id = %s
+                        """
+
+        if transaction_updates:
+            execute_batch(cur, txn_query, transaction_updates)
+
+        if sender_updates:
+            execute_batch(cur, sender_query, sender_updates)
+
+        if reciever_updates:
+            execute_batch(cur, receiver_query, reciever_updates)
 
         conn.commit()
         cur.close()
         conn.close()
+
         print(
-            f"Batch {batch_id} SUCCESS: Updated {len(records)} records in Postgres, details: {[(row.transaction_id, row.status) for row in records]}"
+            f"Batch {batch_id} SUCCESS: Bulk Updated {len(records)} transactions in Postgres, details: {[(row.transaction_id, row.status) for row in records]}"
         )
     except OperationalError as e:
         print(f"Batch {batch_id} FAILED - Database Connection Error: {e}")
+        raise e
     except Exception as e:
         print(f"Batch {batch_id} FAILED - General Error: {e}")
+        raise e
 
 
 query = (
@@ -119,30 +156,3 @@ query = (
 )
 
 query.awaitTermination()
-
-# config = {
-#     "host": "localhost",
-#     "port": 5435,
-#     "user": "postgres",
-#     "password": "postgres",
-#     "dbname": "walletDB",
-# }
-# try:
-#     conn = pg.connect(**config)
-#     cur = conn.cursor()
-
-# except OperationalError as e:
-#     print(f"Error connectiong DB: {e}")
-#     raise
-# except KeyboardInterrupt as k:
-#     print("Keyboard Interrupt happend.")
-
-
-# query = (
-#     clean_df.writeStream.outputMode("append")
-#     .format("console")
-#     .option("truncate", "false")
-#     .start()
-# )
-
-# query.awaitTermination()
