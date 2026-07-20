@@ -156,30 +156,3 @@ query = (
 )
 
 query.awaitTermination()
-
-# config = {
-#     "host": "localhost",
-#     "port": 5435,
-#     "user": "postgres",
-#     "password": "postgres",
-#     "dbname": "walletDB",
-# }
-# try:
-#     conn = pg.connect(**config)
-#     cur = conn.cursor()
-
-# except OperationalError as e:
-#     print(f"Error connectiong DB: {e}")
-#     raise
-# except KeyboardInterrupt as k:
-#     print("Keyboard Interrupt happend.")
-
-
-# query = (
-#     clean_df.writeStream.outputMode("append")
-#     .format("console")
-#     .option("truncate", "false")
-#     .start()
-# )
-
-# query.awaitTermination()
